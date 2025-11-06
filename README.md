@@ -1,73 +1,91 @@
-# Welcome to your Lovable project
+# EKO - AI Twin Creator
 
-## Project info
+Create your own AI twin that mirrors your tone, thinking, and communication style. Train a digital version of yourself and chat with it in real-time.
 
-**URL**: https://lovable.dev/projects/67a1dfce-2b15-4c6e-b1ce-aa7e214735ec
+## Features
 
-## How can I edit this code?
+- **AI Twin Creation**: Upload your writing samples to train a personalized AI model
+- **Real-time Chat**: Interact with your AI twin through an intuitive chat interface
+- **Continuous Learning**: Improve your AI twin's accuracy over time with additional training
+- **Modern UI**: Beautiful, responsive interface built with React and Tailwind CSS
+- **Secure Authentication**: User authentication and data management with Supabase
 
-There are several ways of editing your application.
+## Getting Started
 
-**Use Lovable**
+### Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/67a1dfce-2b15-4c6e-b1ce-aa7e214735ec) and start prompting.
+- Node.js (v18 or higher)
+- npm or yarn package manager
+- Git
 
-Changes made via Lovable will be committed automatically to this repo.
+### Installation
 
-**Use your preferred IDE**
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd EKO
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+2. Install dependencies:
+```bash
+npm install
+```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+3. Set up environment variables:
+```bash
+cp .env.example .env
+```
+Edit the `.env` file with your Supabase credentials and other configuration.
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+4. Start the development server:
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+5. Open your browser and navigate to `http://localhost:5173`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Tech Stack
 
-**Use GitHub Codespaces**
+- **Frontend**: React 18 with TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **Animations**: Framer Motion
+- **3D Graphics**: Three.js with React Three Fiber
+- **Backend**: Supabase (Authentication & Database)
+- **State Management**: Zustand
+- **Routing**: React Router DOM
+- **Form Handling**: React Hook Form with Zod validation
+- **Data Fetching**: TanStack Query
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Available Scripts
 
-## What technologies are used for this project?
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run build:dev` - Build for development
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
 
-This project is built with:
+## Project Structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```
+src/
+├── components/          # Reusable UI components
+├── pages/              # Page components
+├── hooks/              # Custom React hooks
+├── stores/             # Zustand state stores
+├── lib/                # Utility functions
+├── integrations/       # Third-party integrations
+└── assets/             # Static assets
+```
 
-## How can I deploy this project?
+## Contributing
 
-Simply open [Lovable](https://lovable.dev/projects/67a1dfce-2b15-4c6e-b1ce-aa7e214735ec) and click on Share -> Publish.
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-## Can I connect a custom domain to my Lovable project?
+## Developer
 
-Yes, you can!
+**Jaydeep Nitin Gedam** - Lead Developer
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## License
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+This project is licensed under the MIT License.
