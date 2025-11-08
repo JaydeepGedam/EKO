@@ -29,7 +29,7 @@ export default function TrainTab() {
     setIsAnalyzing(true);
 
     // Simulate API call
-    setTimeout(() => {
+    setTimeout(async () => {
       const newData: TrainingData = {
         id: Date.now().toString(),
         content: text,
@@ -42,7 +42,7 @@ export default function TrainTab() {
         },
       };
 
-      addTrainingData(newData);
+      await addTrainingData(newData);
       setText('');
       setIsAnalyzing(false);
 

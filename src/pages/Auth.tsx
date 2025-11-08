@@ -8,7 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuthStore } from '@/stores/authStore';
-import { Loader2 } from 'lucide-react';
+import { useTrainingStore } from '@/stores/trainingStore';
+import { Loader2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { z } from 'zod';
 
 const authSchema = z.object({
@@ -23,29 +24,63 @@ export default function Auth() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { setUser } = useAuthStore();
+  const { setUser, clearAuth } = useAuthStore();
+  const { setUserId } = useTrainingStore();
 
   useEffect(() => {
+    let isMounted = true;
+    
     const checkUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        setUser(session.user);
-        navigate('/dashboard');
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          console.error('Session error:', error);
+          clearAuth();
+          setUserId(null);
+          return;
+        }
+        
+        if (!isMounted) return;
+        
+        if (session?.user) {
+          setUser(session.user);
+          setUserId(session.user.id);
+          navigate('/dashboard', { replace: true });
+        } else {
+          clearAuth();
+          setUserId(null);
+        }
+      } catch (error) {
+        console.error('Error checking user:', error);
+        clearAuth();
+        setUserId(null);
       }
     };
+    
     checkUser();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session) {
+      if (!isMounted) return;
+      
+      if (event === 'SIGNED_OUT') {
+        clearAuth();
+        setUserId(null);
+      } else if (event === 'SIGNED_IN' && session?.user) {
         setUser(session.user);
-        navigate('/dashboard');
+        setUserId(session.user.id);
+        navigate('/dashboard', { replace: true });
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, [navigate, setUser]);
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, [navigate, setUser, clearAuth, setUserId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,6 +155,15 @@ export default function Auth() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/')}
+          className="mb-4 gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Button>
         <Card className="glass">
           <CardHeader className="space-y-1">
             <CardTitle className="text-3xl font-bold text-center">
@@ -159,14 +203,30 @@ export default function Auth() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <Eye className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
               </div>
               <Button
                 type="submit"

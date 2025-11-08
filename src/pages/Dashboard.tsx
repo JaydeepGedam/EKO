@@ -3,56 +3,96 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Brain, MessageSquare, LogOut } from 'lucide-react';
+import { Brain, MessageSquare, LogOut, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/hooks/use-toast';
+import { useTrainingStore } from '@/stores/trainingStore';
 import TrainTab from '@/components/TrainTab';
 import PreviewTab from '@/components/PreviewTab';
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('train');
+  const [loggingOut, setLoggingOut] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, setUser } = useAuthStore();
+  const { user, setUser, clearAuth } = useAuthStore();
+  const { setUserId } = useTrainingStore();
 
   useEffect(() => {
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        navigate('/auth');
+        clearAuth();
+        setUserId(null);
+        navigate('/auth', { replace: true });
       } else {
         setUser(session.user);
+        setUserId(session.user.id);
       }
     };
     checkUser();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!session) {
-        navigate('/auth');
-      } else {
+      if (event === 'SIGNED_OUT' || !session) {
+        clearAuth();
+        setUserId(null);
+        navigate('/auth', { replace: true });
+      } else if (session) {
         setUser(session.user);
+        setUserId(session.user.id);
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate, setUser]);
+  }, [navigate, setUser, setUserId, clearAuth]);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
-      await supabase.auth.signOut();
-      setUser(null);
+      // Attempt to sign out from Supabase
+      const { error } = await supabase.auth.signOut();
+      
+      // Ignore "Auth session missing" error - it means we're already logged out
+      if (error && !error.message?.includes('Auth session missing')) {
+        throw error;
+      }
+      
+      // Clear all state (whether signout succeeded or session was already missing)
+      clearAuth();
+      setUserId(null);
+      
+      // Clear chat session storage
+      sessionStorage.removeItem('chat_messages');
+      
+      // Show success message
       toast({
         title: 'Logged out',
         description: 'You have been successfully logged out',
       });
-      navigate('/');
+      
+      // Navigate to home after a brief delay to ensure state is cleared
+      setTimeout(() => {
+        navigate('/', { replace: true });
+      }, 100);
+      
     } catch (error) {
+      console.error('Logout error:', error);
+      
+      // Even if logout fails, clear local state and redirect
+      clearAuth();
+      setUserId(null);
+      sessionStorage.removeItem('chat_messages');
+      
       toast({
         title: 'Error',
-        description: 'Failed to logout',
+        description: 'Logout completed with errors',
         variant: 'destructive',
       });
+      
+      setTimeout(() => {
+        navigate('/', { replace: true });
+      }, 100);
     }
   };
 
@@ -82,10 +122,20 @@ export default function Dashboard() {
               variant="outline"
               size="sm"
               onClick={handleLogout}
+              disabled={loggingOut}
               className="gap-2"
             >
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Logout</span>
+              {loggingOut ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span className="hidden sm:inline">Logging out...</span>
+                </>
+              ) : (
+                <>
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </>
+              )}
             </Button>
           </div>
         </div>
